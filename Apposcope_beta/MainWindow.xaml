@@ -42,7 +42,7 @@
                         Height="40"
                         Margin="5"
                         Click="GenerateScript_Click" />
-                <Button Content="Abbrechen"
+                <Button Content="Beenden"
                         Width="150"
                         Height="40"
                         Margin="5"

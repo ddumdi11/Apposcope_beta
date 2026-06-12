@@ -172,17 +172,23 @@ Debug.WriteLine("Status-Information");
 
 ### 🔧 Zoom/Pan-System
 ```csharp
-// Aktuelle Pan-Korrektur (funktioniert)
-screenX = (int)(clickPoint.X - translateTransform.X);
-screenY = (int)(clickPoint.Y - translateTransform.Y);
-
-// TODO: Zoom-Korrektur (noch offen)
-screenX = (int)((clickPoint.X - translateTransform.X) / scaleTransform.ScaleX);
-screenY = (int)((clickPoint.Y - translateTransform.Y) / scaleTransform.ScaleY);
+// Pan + Zoom-Korrektur (Juni 2026): WPF rechnet die inverse Transformation selbst,
+// inkl. RenderTransformOrigin (0.5, 0.5) - manuelle Formeln waren deshalb falsch.
+// Canvas-Koordinaten == Bildschirm-Koordinaten (Bild liegt an Original-Position im Canvas).
+WpfPoint canvasPoint = e.GetPosition(ScreenshotCanvas);
+screenX = (int)Math.Round(canvasPoint.X);
+screenY = (int)Math.Round(canvasPoint.Y);
 ```
 
 ### ⏳ Nächste Schritte
-- [ ] **Zoom-Koordinaten** - Korrekte Element-Erkennung nach Zoom/Scale
+- [ ] **Klick an Originalposition (Fallback)** - NÄCHSTER GEPLANTER SCHRITT (Juni 2026):
+      Wenn FromPoint nur einen großen Container findet (UIA-blinde Apps wie MediaHuman/Qt),
+      soll das ActionWindow zusätzlich "Klick an Position" anbieten: Mouse.Click() auf die
+      exakte Bildschirmkoordinate des Rechtsklicks statt auf den Element-Mittelpunkt.
+      Recording speichert dann die Koordinate (keine robuste Element-ID möglich).
+      Betroffene Dateien: ScreenshotWindowShow.xaml.cs (Koordinate durchreichen),
+      ActionWindow.xaml(.cs) (neuer Button), RecordedAction/FlaUIScriptGenerator (Koordinaten-Action).
+- [x] **Zoom-Fix getestet** - Element-Erkennung nach Zoom/Pan verifiziert (calc.exe, Juni 2026)
 - [ ] Zoom-Grenzen und User-Experience optimieren
 
 ### 🎯 Geplante Features

@@ -12,7 +12,7 @@ public class FlaUIElementChecker
         automation = new UIA3Automation();
     }
 
-    public void HighlightElement(double screenX, double screenY, bool doubleClick = false)
+    public void HighlightElement(double screenX, double screenY)
     {
         using (var automation = new UIA3Automation())
         {
@@ -20,15 +20,10 @@ public class FlaUIElementChecker
             {
                 var element = automation.FromPoint(new System.Drawing.Point((int)screenX, (int)screenY));
 
-                if (element != null && element.Patterns.Invoke.IsSupported)
+                if (element != null && IsInteractable(element))
                 {
                     Debug.WriteLine($"Element gefunden an X: {screenX}, Y: {screenY}");
                     element.DrawHighlight(true, System.Drawing.Color.Red);
-
-                    if (doubleClick)
-                    {
-                        element.WaitUntilClickable().AsButton().DoubleClick();
-                    }
                 }
                 else
                 {
@@ -46,6 +41,28 @@ public class FlaUIElementChecker
         }
     }
 
+    /// <summary>
+    /// Prüft, ob ein Element für Remote-Aktionen geeignet ist.
+    /// Nicht nur Invoke (Buttons), sondern auch SelectionItem (ListView-Einträge,
+    /// z.B. Rechner-Navigation), Toggle (Checkboxen), ExpandCollapse (Dropdowns/Menüs)
+    /// und Value (Textfelder).
+    /// </summary>
+    private static bool IsInteractable(AutomationElement element)
+    {
+        var p = element.Patterns;
+        bool interactable = p.Invoke.IsSupported
+            || p.SelectionItem.IsSupported
+            || p.Toggle.IsSupported
+            || p.ExpandCollapse.IsSupported
+            || p.Value.IsSupported;
+
+        if (!interactable)
+        {
+            Debug.WriteLine($"Element '{element.Name}' ohne unterstütztes Interaktions-Pattern (ControlType: {element.ControlType})");
+        }
+        return interactable;
+    }
+
     public static AutomationElement GetElementAt(int screenX, int screenY)
     {
         using (var automation = new UIA3Automation())
@@ -54,7 +71,7 @@ public class FlaUIElementChecker
             {
                 var element = automation.FromPoint(new System.Drawing.Point((int)screenX, (int)screenY));
 
-                if (element != null && element.Patterns.Invoke.IsSupported)
+                if (element != null && IsInteractable(element))
                 {
                     Debug.WriteLine($"Element gefunden an X: {screenX}, Y: {screenY}");
                     element.DrawHighlight(true, System.Drawing.Color.Red);
