@@ -12,7 +12,7 @@ public class FlaUIElementChecker
         automation = new UIA3Automation();
     }
 
-    public void HighlightElement(double screenX, double screenY, bool doubleClick = false)
+    public void HighlightElement(double screenX, double screenY)
     {
         using (var automation = new UIA3Automation())
         {
@@ -24,11 +24,6 @@ public class FlaUIElementChecker
                 {
                     Debug.WriteLine($"Element gefunden an X: {screenX}, Y: {screenY}");
                     element.DrawHighlight(true, System.Drawing.Color.Red);
-
-                    if (doubleClick)
-                    {
-                        element.WaitUntilClickable().AsButton().DoubleClick();
-                    }
                 }
                 else
                 {

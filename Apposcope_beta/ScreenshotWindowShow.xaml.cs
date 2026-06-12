@@ -154,7 +154,7 @@ namespace Apposcope_beta
             if (e.RightButton == MouseButtonState.Pressed && !isPanning)
             {
                 // Nur highlighten - Aktionen werden explizit über das ActionWindow ausgelöst
-                elementChecker.HighlightElement(screenX, screenY, false);
+                elementChecker.HighlightElement(screenX, screenY);
 
                 var element = FlaUIElementChecker.GetElementAt(screenX, screenY);
 
