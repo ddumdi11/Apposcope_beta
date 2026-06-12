@@ -1,4 +1,5 @@
 ✅ Abbrechen eines gezogenen Rahmens (ESC/Rechtsklick)
-🔄 Vergrößern des ausgeschnittenen Bereichs (Mausrad - Koordinaten TODO)
+✅ Vergrößern des ausgeschnittenen Bereichs (Mausrad - Koordinaten-Fix getestet mit calc.exe)
+🔜 Klick an Originalposition als Fallback für UIA-blinde Apps (siehe CLAUDE.md "Nächste Schritte")
 ✅ Verschieben des ausgeschnittenen Bereichs (Maus ziehen)
 ✅ Beenden des Programms (ESC + Cleanup)

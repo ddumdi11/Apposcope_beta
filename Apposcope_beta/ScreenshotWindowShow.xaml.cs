@@ -127,12 +127,16 @@ namespace Apposcope_beta
                 }
             }
 
-            // Pan-Offset berücksichtigen für korrekte Original-Koordinaten
-            int screenX = (int)(clickPoint.X - translateTransform.X);
-            int screenY = (int)(clickPoint.Y - translateTransform.Y);
+            // Pan + Zoom berücksichtigen: GetPosition(ScreenshotCanvas) wendet die inverse
+            // RenderTransform (inkl. RenderTransformOrigin) automatisch an.
+            // Da das Bild im Canvas an seiner Original-Bildschirmposition liegt,
+            // entsprechen Canvas-Koordinaten direkt den Bildschirm-Koordinaten.
+            WpfPoint canvasPoint = e.GetPosition(ScreenshotCanvas);
+            int screenX = (int)Math.Round(canvasPoint.X);
+            int screenY = (int)Math.Round(canvasPoint.Y);
 
             // Debug-Log schreiben
-            LogDebug($"CLICK - Window: {clickPoint} → Screen: {screenX},{screenY} | Pan: {translateTransform.X},{translateTransform.Y} | Scale: {scaleTransform.ScaleX}");
+            LogDebug($"CLICK - Window: {clickPoint} → Canvas/Screen: {screenX},{screenY} | Pan: {translateTransform.X},{translateTransform.Y} | Scale: {scaleTransform.ScaleX}");
 
             if (screenX < 0 || screenY < 0)
             {
@@ -149,7 +153,9 @@ namespace Apposcope_beta
             // Rechte Maustaste für Element-Auswahl (nur wenn nicht gepant wird)
             if (e.RightButton == MouseButtonState.Pressed && !isPanning)
             {
-                elementChecker.HighlightElement(screenX, screenY, true);                
+                // Nur highlighten - Aktionen werden explizit über das ActionWindow ausgelöst
+                elementChecker.HighlightElement(screenX, screenY, false);
+
                 var element = FlaUIElementChecker.GetElementAt(screenX, screenY);
 
                 if (element != null)
@@ -351,44 +357,6 @@ namespace Apposcope_beta
                 scaleTransform.ScaleX = 10;
                 scaleTransform.ScaleY = 10;
             }
-        }
-
-        private WpfPoint TransformToScreenCoordinates(WpfPoint canvasClickPoint)
-        {
-            try
-            {
-                Debug.WriteLine($"Canvas Click Point: {canvasClickPoint}");
-                
-                // 2. Rück-transformation: Zoom und Pan berücksichtigen
-                // Erst Pan rückgängig machen
-                var unPannedX = (canvasClickPoint.X - translateTransform.X);
-                var unPannedY = (canvasClickPoint.Y - translateTransform.Y);
-                Debug.WriteLine($"Un-panned: {unPannedX}, {unPannedY}");
-                
-                // Dann Zoom rückgängig machen (durch Scale teilen)
-                var originalX = unPannedX / scaleTransform.ScaleX;
-                var originalY = unPannedY / scaleTransform.ScaleY;
-                Debug.WriteLine($"Original (unscaled): {originalX}, {originalY}");
-                
-                // 3. Canvas-Offset hinzufügen (Position des Screenshots im Canvas)
-                var canvasLeft = Canvas.GetLeft(ScreenshotImage);
-                var canvasTop = Canvas.GetTop(ScreenshotImage);
-                Debug.WriteLine($"Canvas Offset: {canvasLeft}, {canvasTop}");
-                
-                var finalX = originalX + canvasLeft;
-                var finalY = originalY + canvasTop;
-                
-                Debug.WriteLine($"Final Screen Coordinates: {finalX}, {finalY}");
-                return new WpfPoint(finalX, finalY);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Transform-Fehler: {ex.Message}");
-            }
-
-            // Fallback: Originale Koordinaten
-            Debug.WriteLine("Fallback zu Original-Koordinaten");
-            return canvasClickPoint;
         }
 
         private static void InitializeDebugLog()
